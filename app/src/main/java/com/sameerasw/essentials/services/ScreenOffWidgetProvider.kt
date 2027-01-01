@@ -20,10 +20,15 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.widget.RemoteViews
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.HapticFeedbackType
 import com.sameerasw.essentials.domain.ScreenOffMethod
+import com.sameerasw.essentials.services.handlers.HomeTapArea
 import com.sameerasw.essentials.utils.DeviceLockUtils
 import com.sameerasw.essentials.utils.performHapticFeedback
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class ScreenOffWidgetProvider : AppWidgetProvider() {
     companion object {
@@ -34,7 +39,18 @@ class ScreenOffWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int,
         ) {
+            val repository = SettingsRepository(context)
+            if (appWidgetId > 0 && appWidgetId == repository.tapAreaId()) {
+                HomeTapArea.render(context, appWidgetId, repository.tapAreaState())
+                return
+            }
             val views = RemoteViews(context.packageName, R.layout.screen_off_widget)
+            // A pin request can receive its first update before the success callback.
+            // Never give such a widget the legacy single-tap action.
+            if (HomeTapArea.awaitingPin(context, appWidgetId)) {
+                appWidgetManager.updateAppWidget(appWidgetId, views)
+                return
+            }
 
             val intent =
                 Intent(context, ScreenOffWidgetProvider::class.java).apply {
@@ -70,6 +86,7 @@ class ScreenOffWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
+        if (SettingsRepository(context).tapAreaId() in appWidgetIds) HomeTapArea.set(context, 0, null)
         prefs
             .edit()
             .apply {
@@ -85,12 +102,26 @@ class ScreenOffWidgetProvider : AppWidgetProvider() {
         intent: Intent,
     ) {
         super.onReceive(context, intent)
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (intent.action == HomeTapArea.PINNED) {
+            HomeTapArea.onPinned(context, id)
+            return
+        }
+        if (intent.action == HomeTapArea.CLICK) {
+            val work = HomeTapArea.receive(context.applicationContext, id) ?: return
+            val pending = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    work()
+                } finally {
+                    pending?.finish()
+                }
+            }
+            return
+        }
         if (intent.action == "WIDGET_CLICK") {
-            val appWidgetId =
-                intent.getIntExtra(
-                    AppWidgetManager.EXTRA_APPWIDGET_ID,
-                    AppWidgetManager.INVALID_APPWIDGET_ID,
-                )
+            if (id > 0 && id == SettingsRepository(context).tapAreaId()) return
+            val appWidgetId = id
             val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
 
             val isDoubleTapRequired =

@@ -824,7 +824,7 @@ fun WallpaperScreen(
         }
 
         AnimatedVisibility(
-            visible = (pagerState.currentPage == 0 && wallpaperInfo != null) || pagerState.currentPage == 1,
+            visible = pagerState.currentPage == 0 || pagerState.currentPage == 1,
             enter =
                 fadeIn(animationSpec = tween(400)) +
                     slideInVertically(
@@ -855,6 +855,7 @@ fun WallpaperScreen(
                 SplitButtonLayout(
                     leadingButton = {
                         SplitButtonDefaults.LeadingButton(
+                            enabled = pagerState.currentPage == 1 || wallpaperInfo != null,
                             onClick = {
                                 if (pagerState.currentPage == 0) {
                                     HapticUtil.performHeavyHaptic(view)
@@ -955,7 +956,7 @@ fun WallpaperScreen(
                     val lockIndex = if (isDailyLive) 5 else 1
                     val lastLiveIndex = lockIndex + if (hasCustomVideos) 1 else 0
                     if (pagerState.currentPage == 0) {
-                        WallpaperSettingsSection(shape = wallpaperSectionShape(0, 1)) {
+                        WallpaperSettingsSection(shape = wallpaperSectionShape(0, 2)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1021,7 +1022,7 @@ fun WallpaperScreen(
                                 )
                             }
                         }
-                        WallpaperSettingsSection(shape = wallpaperSectionShape(1, 1)) {
+                        WallpaperSettingsSection(shape = wallpaperSectionShape(1, 2)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement =
@@ -1059,6 +1060,9 @@ fun WallpaperScreen(
                                     TranslatableText(R.string.wallpaper_lock_screen)
                                 }
                             }
+                        }
+                        WallpaperSettingsSection(shape = wallpaperSectionShape(2, 2)) {
+                            StaticLockSetting(repository)
                         }
                     } else if (isDailyLive) {
                         WallpaperSettingsSection(shape = wallpaperSectionShape(0, lastLiveIndex)) {

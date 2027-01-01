@@ -2652,6 +2652,21 @@
     <string name="live_wallpaper_playback_trigger_title">Play when</string>
     <string name="live_wallpaper_trigger_unlock">Unlock</string>
     <string name="live_wallpaper_trigger_screen_on">Screen on</string>
+    <string name="tap_area_setup">Widget setup</string>
+    <string name="tap_area_intro">Keep your wallpaper. Double taps work inside one resizable widget. Test an existing double-tap widget or add one from this app.</string>
+    <string name="tap_area_add">Add tap area</string>
+    <string name="tap_area_try">Test widget</string>
+    <string name="tap_area_manual">Long-press Home, add the Essentials empty screen off widget and enable Require double tap. Then return here.</string>
+    <string name="tap_area_marker" translatable="false">2×</string>
+    <string name="tap_area_checked" translatable="false">✓</string>
+    <string name="tap_area_paused" translatable="false">!</string>
+    <string name="tap_area_first" translatable="false">1×</string>
+    <string name="tap_area_single">A tap reached the widget. Try two taps in the same area within 300 ms. A check mark confirms the pair.</string>
+    <string name="tap_area_hint">For a regular wallpaper, open the first Wallpaper tab and tap the gear to set up a resizable tap area.</string>
+    <string name="tap_area_test">On Home, find the purple 2× widget and resize it if needed. Tap it twice quickly. When you see ✓, return here via Recents. This test won’t lock the phone.</string>
+    <string name="tap_area_success">Double tap detected. Enable the switch to make the widget invisible and lock from that area.</string>
+    <string name="tap_area_active">Double-tap inside the invisible widget. Turn off the switch to show its location again.</string>
+    <string name="tap_area_failed">Locking paused. Check the selected method and its permission in this copy of Essentials, then test again.</string>
     <string name="home_lock_title">Double tap to lock</string>
     <string name="home_lock_ready">Ready</string>
     <string name="home_lock_permission">Permission required</string>

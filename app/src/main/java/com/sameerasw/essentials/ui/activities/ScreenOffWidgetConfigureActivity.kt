@@ -48,7 +48,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.services.ScreenOffWidgetProvider
+import com.sameerasw.essentials.services.handlers.HomeTapArea
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
@@ -112,6 +114,9 @@ class ScreenOffWidgetConfigureActivity : ComponentActivity() {
     }
 
     private fun saveWidgetPrefs(isDoubleTapRequired: Boolean) {
+        if (!isDoubleTapRequired && SettingsRepository(this).tapAreaId() == appWidgetId) {
+            HomeTapArea.set(this, 0, null)
+        }
         val prefs = getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
         prefs.edit().putBoolean("screen_off_double_tap_$appWidgetId", isDoubleTapRequired).apply()
     }

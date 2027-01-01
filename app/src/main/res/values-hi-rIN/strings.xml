@@ -2294,6 +2294,17 @@
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
     <string name="feat_swipe_up_bubble_island_title">Use island to trigger</string>
+    <string name="tap_area_setup">विजेट सेटअप</string>
+    <string name="tap_area_intro">अपना वॉलपेपर रखें। दो बार टैप करना सिर्फ़ एक विजेट के अंदर काम करता है। उसका आकार बदल सकते हैं। मौजूदा विजेट जाँचें या इस ऐप से जोड़ें।</string>
+    <string name="tap_area_add">टैप की जगह जोड़ें</string>
+    <string name="tap_area_try">विजेट जाँचें</string>
+    <string name="tap_area_manual">होम स्क्रीन पर दबाकर रखें। Essentials का खाली स्क्रीन बंद करने वाला विजेट जोड़ें और दो बार टैप करने का विकल्प चालू करें। फिर यहाँ लौटें।</string>
+    <string name="tap_area_single">विजेट पर एक टैप मिला। उसी जगह पर 300 मिलीसेकंड के अंदर दो बार टैप करें। सही होने पर ✓ दिखेगा।</string>
+    <string name="tap_area_hint">सामान्य वॉलपेपर के लिए पहला वॉलपेपर टैब खोलें और गियर पर टैप करके विजेट की जगह चुनें।</string>
+    <string name="tap_area_test">होम स्क्रीन पर बैंगनी 2× विजेट ढूँढें। ज़रूरत हो तो आकार बदलें। उस पर जल्दी से दो बार टैप करें। ✓ दिखने पर हाल के ऐप्स से यहाँ लौटें। जाँच के दौरान फ़ोन लॉक नहीं होगा।</string>
+    <string name="tap_area_success">दो बार टैप मिला। विजेट छिपाकर उस जगह से फ़ोन लॉक करने के लिए स्विच चालू करें।</string>
+    <string name="tap_area_active">अदृश्य विजेट के अंदर दो बार टैप करें। उसकी जगह फिर से देखने के लिए स्विच बंद करें।</string>
+    <string name="tap_area_failed">लॉक करना रुका है। Essentials की इसी कॉपी में चुना तरीका और उसकी अनुमति जाँचें, फिर दोबारा कोशिश करें।</string>
     <string name="home_lock_title">लॉक करने के लिए दो बार टैप करें</string>
     <string name="home_lock_ready">तैयार है</string>
     <string name="home_lock_permission">अनुमति ज़रूरी है</string>

@@ -5,9 +5,15 @@
 
 package com.sameerasw.essentials.domain
 
-/** Per engine. Timestamp on receipt, before any asynchronous window or permission checks. */
+/** Per input source. Timestamp on receipt, before asynchronous permission checks. */
 internal class HomeWallpaperGestureHandler(private val now: () -> Long) {
     data class Tap(val x: Int, val y: Int, val time: Long, val generation: Long, val session: Any)
+
+    private data class WidgetTarget(val id: Int, val mode: String, val orientation: Int)
+
+    // RemoteViews only exposes which widget was clicked. Treat that whole area as one target.
+    fun captureWidget(id: Int, mode: String, orientation: Int) =
+        capture(0, 0, WidgetTarget(id, mode, orientation))
 
     private var generation = 0L
     private var first: Tap? = null
@@ -22,7 +28,10 @@ internal class HomeWallpaperGestureHandler(private val now: () -> Long) {
     }
 
     @Synchronized
-    fun current(tap: Tap) = generation == tap.generation && now() - tap.time in 0L..250L
+    fun sameGeneration(tap: Tap) = generation == tap.generation
+
+    @Synchronized
+    fun current(tap: Tap) = sameGeneration(tap) && now() - tap.time in 0L..250L
 
     enum class Result { REJECTED, SINGLE, DOUBLE }
 

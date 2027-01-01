@@ -14,27 +14,44 @@ import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.widget.Toast
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.domain.HomeLockGuard
 import com.sameerasw.essentials.domain.ScreenOffMethod
 import com.sameerasw.essentials.services.tiles.ScreenOffAccessibilityService
 
 object DeviceLockUtils {
-    internal fun homeLockAuthorized(context: Context, method: ScreenOffMethod): Boolean =
-        PermissionUtils.isAccessibilityServiceEnabled(context) && ScreenOffAccessibilityService.instance != null &&
-            when (method) {
-                ScreenOffMethod.ACCESSIBILITY -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-                ScreenOffMethod.DEVICE_ADMIN -> PermissionUtils.isDeviceAdminActive(context)
-                ScreenOffMethod.INPUT ->
-                    ShellUtils.resolveMode(context) == PrivilegedMode.SHIZUKU &&
-                        ShizukuUtils.isShizukuAvailable() && ShizukuUtils.hasPermission()
-            }
+    internal val homeLockGuard = HomeLockGuard(SystemClock::elapsedRealtime)
 
-    /** No service startup, privilege requests, fallback or POWER toggle from a wallpaper. */
+    private fun accessibilityReady(context: Context) =
+        PermissionUtils.isAccessibilityServiceEnabled(context) && ScreenOffAccessibilityService.instance != null
+
+    // A launcher widget has an explicit click target. Only the wallpaper engine
+    // needs Accessibility to verify the workspace for non-accessibility methods.
+    internal fun widgetLockAuthorized(context: Context, method: ScreenOffMethod): Boolean =
+        when (method) {
+            ScreenOffMethod.ACCESSIBILITY ->
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && accessibilityReady(context)
+            ScreenOffMethod.DEVICE_ADMIN -> PermissionUtils.isDeviceAdminActive(context)
+            ScreenOffMethod.INPUT ->
+                ShellUtils.resolveMode(context) == PrivilegedMode.SHIZUKU &&
+                    ShizukuUtils.isShizukuAvailable() && ShizukuUtils.hasPermission()
+        }
+
+    internal fun homeLockAuthorized(context: Context, method: ScreenOffMethod): Boolean =
+        (method == ScreenOffMethod.ACCESSIBILITY || accessibilityReady(context)) && widgetLockAuthorized(context, method)
+
     internal fun lockFromHome(context: Context, method: ScreenOffMethod, stillActive: () -> Boolean): Boolean {
-        if (!homeLockAuthorized(context, method)) return false
+        if (method != ScreenOffMethod.ACCESSIBILITY && !accessibilityReady(context)) return false
+        return lockFromWidget(context, method, stillActive)
+    }
+
+    /** No service startup, privilege requests, fallback or POWER toggle. */
+    internal fun lockFromWidget(context: Context, method: ScreenOffMethod, stillActive: () -> Boolean): Boolean {
+        if (!widgetLockAuthorized(context, method)) return false
         return when (method) {
             ScreenOffMethod.INPUT -> ShellUtils.sleepWithShizuku(context, stillActive)
             ScreenOffMethod.ACCESSIBILITY -> {

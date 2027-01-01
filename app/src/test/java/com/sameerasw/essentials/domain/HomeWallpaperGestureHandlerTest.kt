@@ -83,6 +83,46 @@ class HomeWallpaperGestureHandlerTest {
         assertEquals(Result.SINGLE, replacement.accept(replacement.capture(100, 100, "test"), 1f, true))
     }
 
+    private fun widgetTap(time: Long, id: Int = 7, mode: String = "test", orientation: Int = 1): Result {
+        now = time
+        return engine.accept(engine.captureWidget(id, mode, orientation), 1f, true)
+    }
+
+    @Test fun widgetPairsCannotCrossWidgetModeOrOrientation() {
+        val method = ScreenOffMethod.ACCESSIBILITY.name
+        assertEquals(Result.SINGLE, widgetTap(0, id = 9))
+        assertEquals(Result.SINGLE, widgetTap(100))
+        assertEquals(Result.SINGLE, widgetTap(200, mode = method))
+        assertEquals(Result.SINGLE, widgetTap(300, mode = method, orientation = 2))
+        assertEquals(Result.DOUBLE, widgetTap(400, mode = method, orientation = 2))
+    }
+
+    @Test fun widgetOffAndReenableInvalidateQueuedDispatch() {
+        val method = ScreenOffMethod.DEVICE_ADMIN.name
+        widgetTap(0, mode = method)
+        now = 125
+        val second = engine.captureWidget(7, method, 1)
+        assertEquals(Result.DOUBLE, engine.accept(second, 1f, true))
+        engine.reset()
+        engine.reset()
+        assertFalse(guard.dispatch(now, { engine.current(second) }, ::lock))
+        assertFalse(engine.sameGeneration(second))
+        assertEquals(0, locks)
+        assertEquals(Result.SINGLE, widgetTap(225, mode = method))
+    }
+
+    @Test fun widgetAndWallpaperCannotCombineTapsOrBypassSharedCooldown() {
+        assertEquals(Result.SINGLE, tap(0))
+        assertEquals(Result.SINGLE, widgetTap(100))
+        assertEquals(Result.SINGLE, widgetTap(405))
+        assertEquals(Result.DOUBLE, widgetTap(525))
+        assertTrue(guard.dispatch(now, { true }, ::lock))
+        assertEquals(Result.SINGLE, tap(650))
+        assertEquals(Result.DOUBLE, tap(800))
+        assertFalse(guard.dispatch(now, { true }, ::lock))
+        assertEquals(1, locks)
+    }
+
     @Test fun queueDelayRevocationAndOffStatePreventDispatch() {
         val t = engine.capture(1, 1, "test")
         now = 251

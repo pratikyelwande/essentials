@@ -101,6 +101,9 @@ internal fun HomeLockSetting(repository: SettingsRepository) {
             else -> R.string.home_lock_check
         }
         TranslatableText(details, style = MaterialTheme.typography.bodyMedium)
+        if (profile == null || (check != null && !passed)) {
+            TranslatableText(R.string.tap_area_hint, style = MaterialTheme.typography.bodyMedium)
+        }
         if (enabled != null && HomeWallpaperLock.unconfirmed) {
             TranslatableText(R.string.home_lock_unconfirmed, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }

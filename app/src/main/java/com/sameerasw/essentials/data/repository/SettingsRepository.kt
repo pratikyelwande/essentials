@@ -1120,6 +1120,7 @@ class SettingsRepository(
         const val KEY_HOME_DOUBLE_TAP_ACTION = "home_double_tap_action"
         const val KEY_HOME_TAP_PROFILE = "home_tap_profile"
         const val KEY_SCREEN_OFF_METHOD = "screen_off_method"
+        const val KEY_TAP_AREA = "home_tap_area"
         const val KEY_LIVE_WALLPAPER_LOOP = "loop"
         const val LIVE_WALLPAPER_DAILY_IMAGE = "daily_wallpaper"
         const val KEY_LIVE_WALLPAPER_PROGRESSIVE_BLUR = "progressive_blur"
@@ -3472,6 +3473,22 @@ class SettingsRepository(
 
     fun verifyHomeProfile(profile: String?) {
         liveWallpaperPrefs.edit { putString(KEY_HOME_TAP_PROFILE, profile) }
+    }
+
+    // A widget binding is independent of both the current wallpaper and daily update jobs.
+    fun tapAreaId(): Int = prefs.getInt("home_tap_area_id", 0)
+
+    fun tapAreaState(): String? = prefs.getString(KEY_TAP_AREA, null)
+
+    fun saveTapArea(id: Int, state: String?) {
+        prefs.edit {
+            putInt("home_tap_area_id", id)
+            putString(KEY_TAP_AREA, state)
+            if (id > 0) {
+                putBoolean("screen_off_double_tap_$id", true)
+                remove("screen_off_last_tap_time_$id")
+            }
+        }
     }
 
     fun selectedScreenOffMethod(): ScreenOffMethod? {

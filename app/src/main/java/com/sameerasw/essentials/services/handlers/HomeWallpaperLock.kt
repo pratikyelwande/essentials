@@ -18,7 +18,6 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import com.sameerasw.essentials.data.repository.SettingsRepository
-import com.sameerasw.essentials.domain.HomeLockGuard
 import com.sameerasw.essentials.domain.HomeTapCheck
 import com.sameerasw.essentials.domain.HomeWallpaperGestureHandler
 import com.sameerasw.essentials.services.LiveWallpaperService
@@ -89,7 +88,7 @@ internal class HomeWallpaperLock(
     data class Profile(val launcher: String, val id: String)
 
     companion object {
-        private val guard = HomeLockGuard(SystemClock::elapsedRealtime)
+        private val guard = DeviceLockUtils.homeLockGuard
         @Volatile var unconfirmed = false
             private set
 
