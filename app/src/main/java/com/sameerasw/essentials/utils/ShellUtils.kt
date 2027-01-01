@@ -72,6 +72,13 @@ object ShellUtils {
             ShizukuUtils.hasPermission()
         }
 
+    // Never route a wallpaper gesture through the generic root fallback or the command queue.
+    internal fun sleepWithShizuku(context: Context, stillActive: () -> Boolean): Boolean =
+        android.os.Looper.myLooper() != android.os.Looper.getMainLooper() &&
+            resolveMode(context) == PrivilegedMode.SHIZUKU &&
+            ShizukuUtils.isShizukuAvailable() && ShizukuUtils.hasPermission() &&
+            stillActive() && ShizukuUtils.runCommand("input keyevent ${android.view.KeyEvent.KEYCODE_SLEEP}")
+
     private val commandExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "shell-commands") }
 
     fun runCommand(

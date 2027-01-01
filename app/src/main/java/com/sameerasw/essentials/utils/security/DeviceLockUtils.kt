@@ -22,6 +22,34 @@ import com.sameerasw.essentials.domain.ScreenOffMethod
 import com.sameerasw.essentials.services.tiles.ScreenOffAccessibilityService
 
 object DeviceLockUtils {
+    internal fun homeLockAuthorized(context: Context, method: ScreenOffMethod): Boolean =
+        PermissionUtils.isAccessibilityServiceEnabled(context) && ScreenOffAccessibilityService.instance != null &&
+            when (method) {
+                ScreenOffMethod.ACCESSIBILITY -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                ScreenOffMethod.DEVICE_ADMIN -> PermissionUtils.isDeviceAdminActive(context)
+                ScreenOffMethod.INPUT ->
+                    ShellUtils.resolveMode(context) == PrivilegedMode.SHIZUKU &&
+                        ShizukuUtils.isShizukuAvailable() && ShizukuUtils.hasPermission()
+            }
+
+    /** No service startup, privilege requests, fallback or POWER toggle from a wallpaper. */
+    internal fun lockFromHome(context: Context, method: ScreenOffMethod, stillActive: () -> Boolean): Boolean {
+        if (!homeLockAuthorized(context, method)) return false
+        return when (method) {
+            ScreenOffMethod.INPUT -> ShellUtils.sleepWithShizuku(context, stillActive)
+            ScreenOffMethod.ACCESSIBILITY -> {
+                val service = ScreenOffAccessibilityService.instance ?: return false
+                stillActive() && performAccessibilityLock(service)
+            }
+            ScreenOffMethod.DEVICE_ADMIN -> {
+                val policy = context.getSystemService(DevicePolicyManager::class.java) ?: return false
+                if (!stillActive()) return false
+                policy.lockNow()
+                true
+            }
+        }
+    }
+
     fun performLockdownTileAction(
         context: Context,
         isLongPress: Boolean,

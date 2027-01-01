@@ -60,6 +60,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.ui.composables.wallpaper.HomeLockSetting
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.services.LiveWallpaperService
@@ -170,6 +171,8 @@ fun LiveWallpaperSettingsUI(
                 style = MaterialTheme.typography.titleMedium,
             )
         }
+
+        HomeLockSetting(repository)
 
         TranslatableText(
             stringResId = R.string.live_wallpaper_playback_trigger_title,

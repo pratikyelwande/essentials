@@ -952,7 +952,8 @@ fun WallpaperScreen(
                 ) {
                     val hasCustomVideos = repository.getLiveWallpaperCustomVideos().isNotEmpty()
                     val isDailyLive = selectedVideo == SettingsRepository.LIVE_WALLPAPER_DAILY_IMAGE
-                    val lastLiveIndex = (if (isDailyLive) 4 else 0) + if (hasCustomVideos) 1 else 0
+                    val lockIndex = if (isDailyLive) 5 else 1
+                    val lastLiveIndex = lockIndex + if (hasCustomVideos) 1 else 0
                     if (pagerState.currentPage == 0) {
                         WallpaperSettingsSection(shape = wallpaperSectionShape(0, 1)) {
                             Row(
@@ -1543,6 +1544,12 @@ fun WallpaperScreen(
                                 },
                                 modifier = Modifier.whatsNewSetting("live_wallpaper_loop", "LiveWallpaper").highlight("live_wallpaper_loop"),
                             )
+                        }
+                    }
+
+                    if (pagerState.currentPage != 0) {
+                        WallpaperSettingsSection(shape = wallpaperSectionShape(lockIndex, lastLiveIndex)) {
+                            HomeLockSetting(repository)
                         }
                     }
 

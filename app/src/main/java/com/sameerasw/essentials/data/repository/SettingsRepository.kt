@@ -14,11 +14,13 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.provider.Settings
 import android.util.Log
+import androidx.core.content.edit
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.sameerasw.essentials.bridge.ExternalIsland
 import com.sameerasw.essentials.domain.DIYTabs
 import com.sameerasw.essentials.domain.HapticFeedbackType
+import com.sameerasw.essentials.domain.ScreenOffMethod
 import com.sameerasw.essentials.domain.controller.BackGestureController
 import com.sameerasw.essentials.domain.controller.BackGestureStore
 import com.sameerasw.essentials.domain.diy.Action
@@ -1115,6 +1117,9 @@ class SettingsRepository(
         const val LIVE_WALLPAPER_DEFAULT_VIDEO = "my_video"
         const val LIVE_WALLPAPER_TRIGGER_UNLOCK = "unlock"
         const val LIVE_WALLPAPER_TRIGGER_SCREEN_ON = "screen_on"
+        const val KEY_HOME_DOUBLE_TAP_ACTION = "home_double_tap_action"
+        const val KEY_HOME_TAP_PROFILE = "home_tap_profile"
+        const val KEY_SCREEN_OFF_METHOD = "screen_off_method"
         const val KEY_LIVE_WALLPAPER_LOOP = "loop"
         const val LIVE_WALLPAPER_DAILY_IMAGE = "daily_wallpaper"
         const val KEY_LIVE_WALLPAPER_PROGRESSIVE_BLUR = "progressive_blur"
@@ -3452,6 +3457,27 @@ class SettingsRepository(
      */
     fun saveLiveWallpaperPlaybackTrigger(trigger: String) =
         liveWallpaperPrefs.edit().putString(KEY_LIVE_WALLPAPER_PLAYBACK_TRIGGER, trigger).apply()
+
+    // One action slot. A future rotation action must replace this value, never run alongside it.
+    fun homeLockMethod(): ScreenOffMethod? {
+        val action = liveWallpaperPrefs.getString(KEY_HOME_DOUBLE_TAP_ACTION, null) ?: return null
+        return ScreenOffMethod.entries.firstOrNull { action == "lock:${it.name}" }
+    }
+
+    fun setHomeLockMethod(method: ScreenOffMethod?) {
+        liveWallpaperPrefs.edit { putString(KEY_HOME_DOUBLE_TAP_ACTION, method?.let { "lock:${it.name}" }) }
+    }
+
+    fun verifiedHomeProfile(): String? = liveWallpaperPrefs.getString(KEY_HOME_TAP_PROFILE, null)
+
+    fun verifyHomeProfile(profile: String?) {
+        liveWallpaperPrefs.edit { putString(KEY_HOME_TAP_PROFILE, profile) }
+    }
+
+    fun selectedScreenOffMethod(): ScreenOffMethod? {
+        val name = getString(KEY_SCREEN_OFF_METHOD, ScreenOffMethod.ACCESSIBILITY.name)
+        return ScreenOffMethod.entries.firstOrNull { it.name == name }
+    }
 
     fun isLiveWallpaperLoopEnabled(): Boolean = liveWallpaperPrefs.getBoolean(KEY_LIVE_WALLPAPER_LOOP, false)
 

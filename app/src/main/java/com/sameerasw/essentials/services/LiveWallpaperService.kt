@@ -39,12 +39,14 @@ import android.graphics.RenderNode
 import android.graphics.Shader
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
 import android.util.DisplayMetrics
 import android.view.Choreographer
+import android.view.Display
 import android.view.SurfaceHolder
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
@@ -61,6 +63,8 @@ import androidx.palette.graphics.Palette
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.data.repository.WallpaperRepository
+import com.sameerasw.essentials.domain.HomeTapCheck
+import com.sameerasw.essentials.services.handlers.HomeWallpaperLock
 import com.sameerasw.essentials.services.handlers.WallpaperDockBridge
 import com.sameerasw.essentials.utils.AnimatedWallpaper
 import com.sameerasw.essentials.utils.AnimatedWallpaperPlayer
@@ -87,6 +91,7 @@ class LiveWallpaperService : WallpaperService() {
         private val keyguardManager by lazy { getSystemService(KEYGUARD_SERVICE) as KeyguardManager }
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
+        private var homeLock: HomeWallpaperLock? = null
         private var surfaceReady = false
         private var imageMode = false
         private var imageLoadJob: Job? = null
@@ -188,6 +193,7 @@ class LiveWallpaperService : WallpaperService() {
 
         private val livePrefsListener =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                homeLock?.reset()
                 when (key) {
                     SettingsRepository.KEY_LIVE_WALLPAPER_SELECTED_VIDEO -> applyMode()
                     SettingsRepository.KEY_LIVE_WALLPAPER_LOOP -> applyLoop()
@@ -245,6 +251,9 @@ class LiveWallpaperService : WallpaperService() {
 
         private val prefsListener =
             SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == null || key == SettingsRepository.KEY_SCREEN_OFF_METHOD ||
+                    key == SettingsRepository.KEY_PRIVILEGED_MODE || key == SettingsRepository.KEY_USE_ROOT
+                ) homeLock?.reset()
                 if (key == SettingsRepository.KEY_DAILY_WALLPAPER_LAST_URL_MOBILE && imageMode && !isUsingCustomImage(this@LiveWallpaperService, repository)) {
                     loadDailyImage()
                 }
@@ -257,6 +266,10 @@ class LiveWallpaperService : WallpaperService() {
                     context: Context?,
                     intent: Intent?,
                 ) {
+                    when (intent?.action) {
+                        Intent.ACTION_SCREEN_OFF, Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT,
+                        Intent.ACTION_CONFIGURATION_CHANGED -> homeLock?.reset()
+                    }
                     when (intent?.action) {
                         Intent.ACTION_USER_PRESENT -> {
                             play()
@@ -319,6 +332,9 @@ class LiveWallpaperService : WallpaperService() {
         override fun onCreate(surfaceHolder: SurfaceHolder?) {
             super.onCreate(surfaceHolder)
             repository = SettingsRepository(applicationContext)
+            if (!isPreview && Build.VERSION.SDK_INT >= 34 && displayContext?.display?.displayId == Display.DEFAULT_DISPLAY) {
+                homeLock = HomeWallpaperLock(applicationContext, repository, scope)
+            }
             imageMode = repository.isLiveWallpaperDailyImageSelected()
 
             val filter =
@@ -492,7 +508,27 @@ class LiveWallpaperService : WallpaperService() {
             if (!isUsingCustomImage(applicationContext, repository)) DailyWallpaperWorker.ensurePeriodic(applicationContext)
         }
 
+        override fun onCommand(action: String?, x: Int, y: Int, z: Int, extras: Bundle?, resultRequested: Boolean): Bundle? {
+            val lock = homeLock
+            if (lock != null && (HomeTapCheck.active != null || repository.homeLockMethod() != null)) {
+                if (action == WallpaperManager.COMMAND_TAP && Build.VERSION.SDK_INT >= 34 && isVisible &&
+                    !isPreview && surfaceReady && wallpaperFlags and WallpaperManager.FLAG_SYSTEM != 0 &&
+                    !keyguardManager.isKeyguardLocked && surfaceHolder.surfaceFrame.contains(x, y)
+                ) {
+                    lock.tap(x, y)
+                } else {
+                    lock.reset()
+                }
+            }
+            return super.onCommand(action, x, y, z, extras, resultRequested)
+        }
+
+        override fun onWallpaperFlagsChanged(which: Int) {
+            homeLock?.reset()
+        }
+
         override fun onVisibilityChanged(visible: Boolean) {
+            if (!visible) homeLock?.reset()
             if (imageMode) {
                 if (visible) {
                     revealAnimator?.cancel()
@@ -1417,6 +1453,7 @@ class LiveWallpaperService : WallpaperService() {
             w: Int,
             h: Int,
         ) {
+            homeLock?.reset()
             super.onSurfaceChanged(holder, f, w, h)
             exoPlayer?.videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
             drawImage()
@@ -1429,6 +1466,7 @@ class LiveWallpaperService : WallpaperService() {
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
+            homeLock?.reset()
             surfaceReady = false
             clockEnterAnimator?.cancel()
             if (!clockEnterPending) clockEnterProgress = 1f
@@ -1446,6 +1484,8 @@ class LiveWallpaperService : WallpaperService() {
         }
 
         override fun onDestroy() {
+            homeLock?.reset()
+            homeLock = null
             super.onDestroy()
             executor.removeCallbacksAndMessages(null)
             try {

@@ -2294,4 +2294,22 @@
     <string name="island_swipe_hint_bubble">Swipe here to bubble</string>
     <string name="island_swipe_hint_expand">Swipe here to expand</string>
     <string name="feat_swipe_up_bubble_island_title">Use island to trigger</string>
+    <string name="home_lock_title">लॉक करने के लिए दो बार टैप करें</string>
+    <string name="home_lock_ready">तैयार है</string>
+    <string name="home_lock_permission">अनुमति ज़रूरी है</string>
+    <string name="home_lock_version">होम और लॉक स्क्रीन के वॉलपेपर अलग-अलग पहचानने के लिए Android 14 या उसके बाद का वर्शन चाहिए।</string>
+    <string name="home_lock_apply">होम स्क्रीन पर Essentials का वॉलपेपर लगाएँ। फिर स्क्रीन बंद करने की अनुमति दें और लॉन्चर जाँचें।</string>
+    <string name="home_lock_permissions">खाली जगह पर टैप की पुष्टि के लिए Essentials की सुलभता सेवा चालू करें। स्क्रीन बंद करने के चुने हुए तरीके के लिए भी अनुमति दें।</string>
+    <string name="home_lock_setup">अनुमतियाँ सेट करें</string>
+    <string name="home_lock_changed">लॉन्चर या स्क्रीन बंद करने का तरीका बदल गया है। स्विच बंद करके सेटिंग जाँचें, फिर चालू करें।</string>
+    <string name="home_lock_description">स्क्रीन बंद करने के चुने हुए तरीके का इस्तेमाल करने के लिए होम स्क्रीन पर Essentials के वॉलपेपर की खाली जगह पर दो बार टैप करें।</string>
+    <string name="home_lock_check">बिना लॉक किए लॉन्चर जाँचें। होम स्क्रीन की खाली जगह पर तीन बार डबल टैप करें। हर डबल टैप के बीच एक सेकंड रुकें। दो मिनट के अंदर हाल के ऐप्स से यहाँ लौटें।</string>
+    <string name="home_lock_start">लॉन्चर जाँचें</string>
+    <string name="home_lock_retry">जाँच असफल रही। शायद आपका लॉन्चर खाली जगह के टैप या होम स्क्रीन की जानकारी नहीं भेजता। खाली जगह पर तीन अलग-अलग डबल टैप करके हाल के ऐप्स से लौटें।</string>
+    <string name="home_lock_controls">तीन डबल टैप मिले। कम से कम 10 सेकंड के लिए आइकॉन, विजेट, ऐप ड्रॉअर, हाल के ऐप्स और सूचना पैनल आज़माएँ। अंत में होम स्क्रीन की खाली जगह पर एक डबल टैप करें। दो मिनट के अंदर हाल के ऐप्स से लौटें।</string>
+    <string name="home_lock_controls_action">दूसरी स्क्रीन जाँचें</string>
+    <string name="home_lock_confirm">सिर्फ़ आखिरी डबल टैप मिला। तभी पुष्टि करें जब आपने दूसरी स्क्रीन जाँची हों और अंत में होम स्क्रीन की खाली जगह पर डबल टैप किया हो। स्विच आपके चालू करने तक बंद रहेगा।</string>
+    <string name="home_lock_confirm_action">जाँच की पुष्टि करें</string>
+    <string name="home_lock_unconfirmed">पिछली बार टैप करने पर Android ने सुरक्षित लॉक की पुष्टि नहीं की। स्क्रीन लॉक और भरोसे से जुड़ी सेटिंग जाँचें।</string>
+    <string name="home_lock_sleep">Shizuku सिर्फ़ स्क्रीन बंद करता है। लॉक में देरी या Extend Unlock की वजह से फ़ोन अनलॉक रह सकता है। तुरंत लॉक करने के लिए अनुमति वाला लॉक का तरीका चुनें।</string>
 </resources>
