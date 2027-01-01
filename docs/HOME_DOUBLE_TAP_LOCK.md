@@ -19,7 +19,11 @@ Pick **Lite** for Essentials alone or **Full** for the built-in Island. Both tes
 4. Return via Recents. Use **Set up permissions** if needed for your chosen screen-off method in the test app. At **Ready**, turn on **Double tap to lock**. The widget becomes transparent. A quick pair inside it should now request a lock. Turn the switch off to show the area again and stop detection. Remove the widget to free the space.
 5. **!** means locking paused. Return to the setting to check whether dispatch failed or Android did not confirm a secure lock. Review permissions and the method, then test again.
 
-A regular wallpaper gives Essentials no public callback for empty space across Pixel Launcher. This mode only gets clicks on one home widget. It occupies launcher cells and cannot cover icons or other widgets. Android supplies a widget ID without touch coordinates, so the whole widget counts as one target. Other screen-off widgets keep their own behavior. If the marker never changes, the launcher did not deliver a usable click to this app. Do not treat the configuration as verified.
+### Why the tap area ends at the widget edge
+
+With a regular wallpaper, Pixel Launcher owns the home screen. Essentials attaches a [click action](https://developer.android.com/reference/android/widget/RemoteViews#setOnClickPendingIntent(int,%20android.app.PendingIntent)) to its own widget. Making the widget transparent leaves its boundaries in place. A clock, weather widget or app icon handles its own taps, even on a transparent part of its layout. Long-press and resize the tap area to fit the free cells. A pair must land inside the same widget. Other screen-off widgets keep their own behavior.
+
+A live wallpaper only gets [tap commands](https://developer.android.com/reference/android/app/WallpaperManager#COMMAND_TAP) when the launcher reports an empty-space tap. Switching to live wallpaper therefore cannot extend the gesture over other widgets. Routing the touchscreen through [AccessibilityService.onMotionEvent](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#onMotionEvent(android.view.MotionEvent)) would interrupt normal touch delivery. Essentials does not use this approach.
 
 ### Use the Essentials live wallpaper
 
@@ -62,11 +66,12 @@ All 74 translation files passed the repository validator. Lint remains red. The 
 
 | Physical device | Launcher | Android / launcher version | Intentional / ordinary interactions | Median / p95 | Support |
 |---|---|---|---|---|---|
-| Pixel 10 Pro XL | Pixel Launcher | Versions unknown | User tried three pairs on live wallpaper. No controlled run | Unmeasured | Live check failed. Earlier invisible widget gave no response. New tap area untested |
+| Pixel 10 Pro XL, regular wallpaper | Pixel Launcher | Versions unknown | User confirmed double tap works inside the updated tap area. No controlled counts | Unmeasured | Limited to the widget. No response over other widgets. Secure lock unverified |
+| Pixel 10 Pro XL, live wallpaper | Pixel Launcher | Versions unknown | User tried three pairs on empty space | Unmeasured | Live launcher check failed |
 | Samsung | One UI Home | Unverified | Unrun | Unmeasured | Unverified |
 | Motorola | Stock home | Unverified | Unrun | Unmeasured | Unverified |
 | Additional OEM | Third-party launcher | Unverified | Unrun | Unmeasured | Unverified |
 
-No physical configuration has passed verification. For each configuration record the exact model, OS, launcher version and screen-off method. Run 50 intentional pairs and 50 ordinary interactions. Check single, rapid, slow and distant taps, swipe, long press, multi-touch, icons, widgets, drawer, Recents, shade, other apps, preview, keyguard, screen off, rotation, engine replacement, permission revocation and the off state. Count unintended locks and wakes separately. Measure from the second command or widget click to keyguard lock, excluding and reporting sleep-only outcomes separately. Target a median and p95 under 250 ms with zero unintended locks or wakes. Repeat after process restart and reboot.
+No physical configuration has completed the test protocol. For each configuration record the exact model, OS, launcher version and screen-off method. Run 50 intentional pairs and 50 ordinary interactions. Check single, rapid, slow and distant taps, swipe, long press, multi-touch, icons, widgets, drawer, Recents, shade, other apps, preview, keyguard, screen off, rotation, engine replacement, permission revocation and the off state. Count unintended locks and wakes separately. Measure from the second command or widget click to keyguard lock, excluding and reporting sleep-only outcomes separately. Target a median and p95 under 250 ms with zero unintended locks or wakes. Repeat after process restart and reboot.
 
 Verify unchanged daily scheduling and cached images, custom images and video, blur, parallax, album art, clock, AOD, dock, preview, separate home and lock wallpapers and existing widget actions. Toggling the setting must trigger no new downloads, mode changes or worker rescheduling. Do not submit upstream until the feature has its own approved, assigned issue and physical validation.
